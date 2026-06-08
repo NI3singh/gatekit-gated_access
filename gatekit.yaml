@@ -1,0 +1,48 @@
+# GateKit configuration.
+# These defaults run a fully local demo (no GitHub app, no real emails).
+# To go live, flip `identity`, `verify` and `email` and set the matching
+# secrets as environment variables (never commit secrets to this file).
+
+base_url: "http://localhost:8000"
+host: "0.0.0.0"
+port: 8000
+
+# Secrets — overridden by env: GATEKIT_JWT_SECRET / GATEKIT_SESSION_SECRET.
+jwt_secret: "dev-jwt-secret-change-me"
+session_secret: "dev-session-secret-change-me"
+access_ttl_seconds: 3600
+
+# Enables the simulated login + /dev endpoints. Set to false in production.
+demo_mode: true
+
+identity:
+  provider: demo            # demo | github
+  # For github, set via env: GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET
+  redirect_uri: "http://localhost:8000/auth/callback"
+  scope: "read:user user:email"
+
+verify:
+  type: manual              # manual (demo) | github_star | github_follow
+  repo: "acme/cool-project" # used by github_star (and shown in the demo)
+  # username: "octocat"     # used by github_follow
+
+code:
+  length: 8
+  ttl_seconds: 900          # 15 minutes
+  single_use: true
+
+email:
+  provider: console         # console | smtp | resend
+  from_addr: "GateKit <no-reply@gatekit.local>"
+  # resend: set RESEND_API_KEY in env
+  # smtp:   set SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD in env
+
+storage:
+  backend: memory           # memory | sqlite
+  path: "gatekit.db"
+
+branding:
+  product: "Acme App"
+  title: "Request early access"
+  subtitle: "Complete one quick step and we'll email your access code."
+  accent: "#c6f24e"
