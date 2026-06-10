@@ -23,7 +23,7 @@ def issue_access_token(secret: str, *, subject: str, username: str, ttl_seconds:
         "scope": "app:access",
         "iat": now,
         "exp": now + ttl_seconds,
-        "iss": "gatekit",
+        "iss": "doorkit",
     }
     return jwt.encode(payload, secret, algorithm="HS256")
 

@@ -35,7 +35,7 @@ class DemoIdentityProvider(IdentityProvider):
             provider="demo",
             external_id=handle,
             username=handle,
-            email=f"{handle}@demo.gatekit.local",
+            email=f"{handle}@demo.doorkit.local",
             token="demo-token",
         )
 

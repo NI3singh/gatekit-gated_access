@@ -1,4 +1,4 @@
-# GateKit configuration.
+# Doorkit configuration.
 # These defaults run a fully local demo (no GitHub app, no real emails).
 # To go live, flip `identity`, `verify` and `email` and set the matching
 # secrets as environment variables (never commit secrets to this file).
@@ -7,7 +7,7 @@ base_url: "http://localhost:8000"
 host: "0.0.0.0"
 port: 8000
 
-# Secrets — overridden by env: GATEKIT_JWT_SECRET / GATEKIT_SESSION_SECRET.
+# Secrets — overridden by env: DOORKIT_JWT_SECRET / DOORKIT_SESSION_SECRET.
 jwt_secret: "dev-jwt-secret-change-me"
 session_secret: "dev-session-secret-change-me"
 access_ttl_seconds: 3600
@@ -33,13 +33,13 @@ code:
 
 email:
   provider: console         # console | smtp | resend
-  from_addr: "GateKit <no-reply@gatekit.local>"
+  from_addr: "Doorkit <no-reply@doorkit.local>"
   # resend: set RESEND_API_KEY in env
   # smtp:   set SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD in env
 
 storage:
   backend: memory           # memory | sqlite
-  path: "gatekit.db"
+  path: "doorkit.db"
 
 branding:
   product: "Acme App"

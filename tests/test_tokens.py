@@ -1,4 +1,4 @@
-from gatekit.tokens import (
+from doorkit.tokens import (
     generate_code,
     issue_access_token,
     verify_access_token,

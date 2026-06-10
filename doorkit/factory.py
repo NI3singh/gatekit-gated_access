@@ -35,9 +35,10 @@ from .adapters.verification import (
     GithubStarVerificationAdapter,
     ManualVerificationAdapter,
 )
+from ._version import __version__
 from .config import AppConfig, load_config
 from .security import COOKIE_NAME
-from .service import GateKit, GateKitError
+from .service import Doorkit, DoorkitError
 from .tokens import verify_access_token
 
 _HERE = Path(__file__).resolve().parent
@@ -93,8 +94,8 @@ def _build_storage(cfg: AppConfig):
     raise ValueError(f"Unknown storage backend: {cfg.storage.backend}")
 
 
-def build_gatekit(cfg: AppConfig) -> GateKit:
-    return GateKit(
+def build_doorkit(cfg: AppConfig) -> Doorkit:
+    return Doorkit(
         config=cfg,
         identity=_build_identity(cfg),
         verification=_build_verification(cfg),
@@ -108,28 +109,36 @@ def build_gatekit(cfg: AppConfig) -> GateKit:
 # --------------------------------------------------------------------------- #
 def create_app(config: Optional[AppConfig] = None) -> FastAPI:
     cfg = config or load_config()
-    gk = build_gatekit(cfg)
+    if not cfg.demo_mode and (
+        cfg.jwt_secret.startswith("dev-") or cfg.session_secret.startswith("dev-")
+    ):
+        raise RuntimeError(
+            "demo_mode is off but jwt_secret/session_secret are still the dev "
+            "defaults. Generate real values with `doorkit secrets` and set "
+            "DOORKIT_JWT_SECRET / DOORKIT_SESSION_SECRET in the environment."
+        )
+    dk = build_doorkit(cfg)
     secure_cookie = cfg.base_url.lower().startswith("https")
 
-    app = FastAPI(title="GateKit", version="1.0.0")
-    app.state.gatekit = gk
+    app = FastAPI(title="Doorkit", version=__version__)
+    app.state.doorkit = dk
     templates = Jinja2Templates(directory=str(_HERE / "templates"))
     app.mount("/static", StaticFiles(directory=str(_HERE / "static")), name="static")
 
-    @app.exception_handler(GateKitError)
-    async def _gk_error(_: Request, exc: GateKitError):
+    @app.exception_handler(DoorkitError)
+    async def _dk_error(_: Request, exc: DoorkitError):
         return JSONResponse({"error": exc.message}, status_code=exc.status_code)
 
     async def _session(request: Request):
         raw = request.cookies.get(COOKIE_NAME)
         if not raw:
             return None
-        sid = gk.cookie.unsign(raw)
-        return await gk.get_session(sid) if sid else None
+        sid = dk.cookie.unsign(raw)
+        return await dk.get_session(sid) if sid else None
 
     def _set_cookie(resp, session_id: str):
         resp.set_cookie(
-            COOKIE_NAME, gk.cookie.sign(session_id),
+            COOKIE_NAME, dk.cookie.sign(session_id),
             httponly=True, samesite="lax", secure=secure_cookie, max_age=86400, path="/",
         )
 
@@ -141,7 +150,7 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
             "index.html",
             {
                 "branding": cfg.branding,
-                "action": gk.verification.describe(),
+                "action": dk.verification.describe(),
                 "demo_mode": cfg.demo_mode,
                 "version": app.version,
             },
@@ -154,12 +163,12 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
     # ---- auth ---- #
     @app.get("/auth/login")
     async def auth_login():
-        url, _ = gk.begin_auth()
+        url, _ = dk.begin_auth()
         return RedirectResponse(url, status_code=302)
 
     @app.get("/auth/callback")
     async def auth_callback(request: Request, code: str = "", state: str = "", demo: int = 0):
-        session = await gk.complete_auth(code, state, demo=bool(demo))
+        session = await dk.complete_auth(code, state, demo=bool(demo))
         resp = RedirectResponse("/?step=verify", status_code=302)
         _set_cookie(resp, session.id)
         return resp
@@ -177,14 +186,14 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
         if not s:
             return {
                 "authenticated": False,
-                "action": gk.verification.describe(),
+                "action": dk.verification.describe(),
                 "demo_mode": cfg.demo_mode,
             }
         return {
             "authenticated": True,
             "username": s.username,
             "email": s.email,
-            "action": gk.verification.describe(),
+            "action": dk.verification.describe(),
             "action_done": s.action_done,
             "verified": s.verified,
             "demo_mode": cfg.demo_mode,
@@ -194,19 +203,19 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
     async def api_verify(request: Request):
         s = await _session(request)
         if not s:
-            raise GateKitError("No active session. Sign in first.", 401)
-        ok = await gk.verify_and_issue(s.id)
+            raise DoorkitError("No active session. Sign in first.", 401)
+        ok = await dk.verify_and_issue(s.id)
         return {"verified": ok, "code_sent": ok}
 
     @app.post("/api/redeem")
     async def api_redeem(request: Request):
         s = await _session(request)
         if not s:
-            raise GateKitError("No active session. Sign in first.", 401)
+            raise DoorkitError("No active session. Sign in first.", 401)
         body = await request.json()
         code = str(body.get("code", ""))
         client_key = f"{s.id}:{request.client.host if request.client else 'unknown'}"
-        token = await gk.redeem(s.id, code, client_key)
+        token = await dk.redeem(s.id, code, client_key)
         resp = JSONResponse({"access": True, "token": token})
         return resp
 
@@ -225,8 +234,8 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
         async def dev_perform_action(request: Request):
             s = await _session(request)
             if not s:
-                raise GateKitError("No active session.", 401)
-            await gk.simulate_action(s.id)
+                raise DoorkitError("No active session.", 401)
+            await dk.simulate_action(s.id)
             return {"ok": True}
 
         @app.get("/dev/inbox")

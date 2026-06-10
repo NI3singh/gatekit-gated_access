@@ -1,6 +1,6 @@
-/* GateKit demo client — drives the public API and the step flow. */
+/* Doorkit demo client — drives the public API and the step flow. */
 (() => {
-  const CFG = window.GATEKIT || { demoMode: false, action: "", product: "App" };
+  const CFG = window.DOORKIT || { demoMode: false, action: "", product: "App" };
   const CODE_RE = /[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6,12}/;
   const $ = (id) => document.getElementById(id);
 

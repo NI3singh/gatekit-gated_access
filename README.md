@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./assets/logo.svg" width="92" alt="GateKit logo"/>
+<img src="./assets/logo.svg" width="92" alt="Doorkit logo"/>
 
-# GateKit
+# Doorkit
 
 **Pluggable action-gated access for any stack.**
 
@@ -21,7 +21,7 @@ Plenty of products want to gate access behind an action: *"do this, then you're 
 The fragile way is to hard-wire that one action into your app. When the platform or the
 rules change, you rewrite everything.
 
-GateKit treats the **action as a swappable adapter**. The engine only knows the flow:
+Doorkit treats the **action as a swappable adapter**. The engine only knows the flow:
 
 ```
   ┌──────────┐    ┌───────────┐    ┌──────────────┐    ┌─────────────┐
@@ -30,7 +30,7 @@ GateKit treats the **action as a swappable adapter**. The engine only knows the 
   └──────────┘    └───────────┘    └──────────────┘    └─────────────┘
 ```
 
-The user signs in, GateKit checks the action against their *real* account, emails a
+The user signs in, Doorkit checks the action against their *real* account, emails a
 single-use code, and exchanges that code for a JWT your app can verify with a shared
 secret. Identity, verification, email, and storage are each an adapter — change one and
 nothing else moves.
@@ -45,30 +45,36 @@ nothing else moves.
 No GitHub app, no email provider, no credit card. It runs entirely on your machine.
 
 ```bash
-pip install -r requirements.txt
-python -m gatekit
-# open http://localhost:8000
+pip install doorkit
+doorkit run        # open http://localhost:8000
 ```
 
-Click through all four steps. In demo mode GateKit:
+Click through all four steps. In demo mode Doorkit:
 
 - **simulates** the GitHub sign-in (no real OAuth needed),
 - lets you **toggle** "I did the action" to flip what the verifier sees,
 - prints the email to the console **and** shows it in an on-screen *demo inbox* so you can
   read the code without sending real mail.
 
-Run the tests:
+---
 
-```bash
-pip install -r requirements-dev.txt
-pytest -q
-```
+## CLI
+
+| Command | What it does |
+|---|---|
+| `doorkit run [--host H] [--port P] [--config PATH]` | Start the server. Host/port default to the config values; `--config` points at an alternate `doorkit.yaml`. |
+| `doorkit secrets` | Print ready-to-paste `DOORKIT_JWT_SECRET=` / `DOORKIT_SESSION_SECRET=` lines (cryptographically random). |
+| `doorkit init [--force]` | Interactively write a commented `doorkit.yaml` in the current directory. Pressing Enter at every prompt yields the demo config; non-demo choices print the env vars you still need to set. |
+| `doorkit version` | Print the installed version. |
+
+`python -m doorkit` also starts the server, and `uvicorn doorkit.main:app` remains the
+plain ASGI entrypoint for deployment.
 
 ---
 
 ## How it fits together
 
-Four adapter families, each behind a tiny interface in `gatekit/adapters/base.py`:
+Four adapter families, each behind a tiny interface in `doorkit/adapters/base.py`:
 
 | Adapter | Demo default | Production options |
 |---|---|---|
@@ -84,7 +90,7 @@ Adding a new check (a webhook, an on-chain event, "is a paying customer") is jus
 
 ## Configuration
 
-Everything is driven by `gatekit.yaml`, with **environment variables overriding the file**
+Everything is driven by `doorkit.yaml`, with **environment variables overriding the file**
 so secrets never live in config. Common keys:
 
 | Key | Meaning |
@@ -118,7 +124,7 @@ The frontend is optional — these are all you need to integrate from any langua
 | `POST /dev/perform-action`, `GET /dev/inbox` | Demo-only helpers (disabled when `demo_mode: false`) |
 
 Your backend doesn't even have to call `/api/me` — verify the JWT yourself with the shared
-`jwt_secret` (HS256, issuer `gatekit`).
+`jwt_secret` (HS256, issuer `doorkit`).
 
 ---
 
@@ -126,13 +132,14 @@ Your backend doesn't even have to call `/api/me` — verify the JWT yourself wit
 
 1. **Generate secrets** and set them in the environment:
    ```bash
-   python -c "import secrets; print('GATEKIT_JWT_SECRET=' + secrets.token_urlsafe(48))"
-   python -c "import secrets; print('GATEKIT_SESSION_SECRET=' + secrets.token_urlsafe(48))"
+   doorkit secrets    # prints DOORKIT_JWT_SECRET=... and DOORKIT_SESSION_SECRET=...
    ```
+   Doorkit refuses to start with `demo_mode: false` while the dev placeholder secrets
+   are still in place.
 2. **Create a GitHub OAuth app** at <https://github.com/settings/developers>. Set the
    callback URL to `https://your-domain/auth/callback` and export `GITHUB_CLIENT_ID`,
    `GITHUB_CLIENT_SECRET`, `GITHUB_REDIRECT_URI`.
-3. **Switch the adapters** in `gatekit.yaml`:
+3. **Switch the adapters** in `doorkit.yaml`:
    ```yaml
    demo_mode: false
    identity: { provider: github }
@@ -143,7 +150,7 @@ Your backend doesn't even have to call `/api/me` — verify the JWT yourself wit
 4. **Serve it** behind HTTPS (the session cookie is marked `Secure` automatically when
    `base_url` is `https`):
    ```bash
-   uvicorn gatekit.main:app --host 0.0.0.0 --port 8000
+   uvicorn doorkit.main:app --host 0.0.0.0 --port 8000
    ```
 
 Because it's a plain ASGI app with no required cloud services, it deploys anywhere that
@@ -181,21 +188,49 @@ adapter design is that the gate survives exactly this kind of rule change.
 ## Project layout
 
 ```
-gatekit/
-├── gatekit/
+doorkit/
+├── doorkit/
 │   ├── adapters/        identity · verification · email · storage (+ base interfaces)
 │   ├── service.py       the engine: begin_auth → verify → redeem
 │   ├── factory.py       builds adapters from config and wires the FastAPI routes
 │   ├── security.py      signed cookies, OAuth state, rate limiter
 │   ├── tokens.py        one-time codes + JWT
 │   ├── config.py        typed config (YAML + env)
+│   ├── cli.py           the `doorkit` command (run · secrets · init · version)
+│   ├── _version.py      single source of truth for the version
 │   ├── templates/       demo UI
 │   └── static/          styles, client logic, logo
 ├── tests/               token unit tests + full end-to-end flow
-├── gatekit.yaml         configuration (demo defaults)
+├── pyproject.toml       packaging (hatchling) — the source of truth for dependencies
+├── doorkit.yaml         configuration (demo defaults)
 ├── .env.example         production secrets template
-└── requirements*.txt
+└── requirements*.txt    convenience for clone-based development
 ```
+
+---
+
+## Development
+
+```bash
+git clone https://github.com/NI3singh/doorkit && cd doorkit
+pip install -e .[dev]
+pytest -q
+doorkit run            # or: python -m doorkit
+```
+
+---
+
+## Publishing (maintainers)
+
+```bash
+python -m build                                # dist/doorkit-X.Y.Z.tar.gz + .whl
+twine check dist/*
+twine upload --repository testpypi dist/*      # dress rehearsal
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple doorkit
+twine upload dist/*                            # real release (needs a PyPI API token)
+```
+
+The version lives in `doorkit/_version.py` only — bump it there.
 
 ---
 

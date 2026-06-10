@@ -1,9 +1,10 @@
 import re
 
+import pytest
 from fastapi.testclient import TestClient
 
-from gatekit.config import AppConfig
-from gatekit.factory import create_app
+from doorkit.config import AppConfig
+from doorkit.factory import create_app
 
 CODE_RE = re.compile(r"([ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8})")
 
@@ -81,6 +82,14 @@ def test_me_requires_valid_token():
     client = make_client()
     assert client.get("/api/me").status_code == 401
     assert client.get("/api/me", headers={"Authorization": "Bearer nope"}).status_code == 401
+
+
+def test_production_rejects_dev_secrets():
+    """demo_mode off + untouched dev- secrets must refuse to start."""
+    cfg = AppConfig()
+    cfg.demo_mode = False
+    with pytest.raises(RuntimeError, match="doorkit secrets"):
+        create_app(cfg)
 
 
 def test_codes_are_session_bound():

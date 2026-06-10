@@ -116,7 +116,7 @@
           <div class="seal">✓</div>
           <p class="kicker good">Access granted</p>
           <h2>You're in, <span id="who">friend</span></h2>
-          <p class="lede">GateKit issued a signed access token. Your app verifies it with a shared secret — no callback needed.</p>
+          <p class="lede">Doorkit issued a signed access token. Your app verifies it with a shared secret — no callback needed.</p>
           <div class="token-box">
             <span class="token-label">JWT</span>
             <code id="token"></code>
@@ -130,7 +130,7 @@
   </main>
 
   <script>
-    window.GATEKIT = {
+    window.DOORKIT = {
       demoMode: {{ 'true' if demo_mode else 'false' }},
       action: {{ action | tojson }},
       product: {{ branding.product | tojson }}

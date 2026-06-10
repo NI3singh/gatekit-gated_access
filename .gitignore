@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
+dist/
+build/
 .pytest_cache/
 .venv/
 venv/
@@ -9,9 +11,11 @@ venv/
 # Secrets & local state
 .env
 *.db
-gatekit.db
+doorkit.db
 
 # OS / editor
 .DS_Store
 .idea/
 .vscode/
+
+tests/*

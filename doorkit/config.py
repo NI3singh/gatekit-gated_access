@@ -26,7 +26,7 @@ class VerifyConfig(BaseModel):
 
 class EmailConfig(BaseModel):
     provider: str = "console"  # console | smtp | resend
-    from_addr: str = "GateKit <no-reply@gatekit.local>"
+    from_addr: str = "Doorkit <no-reply@doorkit.local>"
     # smtp
     smtp_host: Optional[str] = None
     smtp_port: int = 587
@@ -47,7 +47,7 @@ class IdentityConfig(BaseModel):
 
 class StorageConfig(BaseModel):
     backend: str = "memory"  # memory | sqlite
-    path: str = "gatekit.db"
+    path: str = "doorkit.db"
 
 
 class BrandingConfig(BaseModel):
@@ -80,14 +80,14 @@ def _apply_env(cfg: AppConfig) -> AppConfig:
     """Override secret/deploy values from the environment if present."""
     env = os.environ
 
-    if "GATEKIT_BASE_URL" in env:
-        cfg.base_url = env["GATEKIT_BASE_URL"]
-    if "GATEKIT_JWT_SECRET" in env:
-        cfg.jwt_secret = env["GATEKIT_JWT_SECRET"]
-    if "GATEKIT_SESSION_SECRET" in env:
-        cfg.session_secret = env["GATEKIT_SESSION_SECRET"]
-    if "GATEKIT_DEMO_MODE" in env:
-        cfg.demo_mode = env["GATEKIT_DEMO_MODE"].lower() in {"1", "true", "yes"}
+    if "DOORKIT_BASE_URL" in env:
+        cfg.base_url = env["DOORKIT_BASE_URL"]
+    if "DOORKIT_JWT_SECRET" in env:
+        cfg.jwt_secret = env["DOORKIT_JWT_SECRET"]
+    if "DOORKIT_SESSION_SECRET" in env:
+        cfg.session_secret = env["DOORKIT_SESSION_SECRET"]
+    if "DOORKIT_DEMO_MODE" in env:
+        cfg.demo_mode = env["DOORKIT_DEMO_MODE"].lower() in {"1", "true", "yes"}
 
     # identity / github oauth
     if "GITHUB_CLIENT_ID" in env:
@@ -115,11 +115,11 @@ def _apply_env(cfg: AppConfig) -> AppConfig:
 def load_config(path: Optional[str] = None) -> AppConfig:
     """Load config from a YAML file (if found) then apply env overrides.
 
-    Lookup order for the file: the ``path`` argument, then ``$GATEKIT_CONFIG``,
-    then ``gatekit.yaml`` in the working directory. Missing file is fine —
+    Lookup order for the file: the ``path`` argument, then ``$DOORKIT_CONFIG``,
+    then ``doorkit.yaml`` in the working directory. Missing file is fine —
     defaults give you a working demo out of the box.
     """
-    path = path or os.environ.get("GATEKIT_CONFIG") or "gatekit.yaml"
+    path = path or os.environ.get("DOORKIT_CONFIG") or "doorkit.yaml"
     data: dict = {}
     if path and os.path.exists(path):
         with open(path, "r", encoding="utf-8") as fh:
