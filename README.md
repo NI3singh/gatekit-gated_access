@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/logo.svg" width="92" alt="Gated Access logo"/>
+<img src="https://raw.githubusercontent.com/NI3singh/gated-access/main/assets/logo.svg" width="92" alt="Gated Access logo"/>
 
 # Gated Access
 
@@ -236,4 +236,4 @@ The version lives in `gated_access/_version.py` only — bump it there.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT — see [LICENSE](https://github.com/NI3singh/gated-access/blob/main/LICENSE).
