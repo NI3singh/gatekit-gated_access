@@ -37,7 +37,7 @@ class MemoryStorage(StorageAdapter):
 class SqliteStorage(StorageAdapter):
     name = "sqlite"
 
-    def __init__(self, path: str = "doorkit.db") -> None:
+    def __init__(self, path: str = "gated-access.db") -> None:
         self.path = path
         self._lock = asyncio.Lock()
         self._conn = sqlite3.connect(self.path, check_same_thread=False)

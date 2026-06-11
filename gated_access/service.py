@@ -26,14 +26,14 @@ from .security import RateLimiter, SessionCookie, StateStore
 from .tokens import generate_code, issue_access_token
 
 
-class DoorkitError(Exception):
+class GatedAccessError(Exception):
     def __init__(self, message: str, status_code: int = 400):
         super().__init__(message)
         self.message = message
         self.status_code = status_code
 
 
-class Doorkit:
+class GatedAccess:
     def __init__(
         self,
         config: AppConfig,
@@ -60,7 +60,7 @@ class Doorkit:
     # -- step 2: finish sign-in, create a session ------------------------- #
     async def complete_auth(self, code: str, state: str, demo: bool = False) -> Session:
         if not self.state.consume(state):
-            raise DoorkitError("Invalid or expired sign-in state.", 400)
+            raise GatedAccessError("Invalid or expired sign-in state.", 400)
 
         if demo and self.config.demo_mode:
             identity = DemoIdentityProvider.demo_identity()
@@ -82,7 +82,7 @@ class Doorkit:
     async def verify_and_issue(self, session_id: str) -> bool:
         session = await self.storage.get_session(session_id)
         if not session:
-            raise DoorkitError("No active session. Sign in first.", 401)
+            raise GatedAccessError("No active session. Sign in first.", 401)
 
         identity = Identity(
             provider=session.provider,
@@ -99,7 +99,7 @@ class Doorkit:
         await self.storage.save_session(session)
 
         if not session.email:
-            raise DoorkitError("No email address available for this account.", 400)
+            raise GatedAccessError("No email address available for this account.", 400)
 
         code = generate_code(self.config.code.length)
         await self.storage.save_code(
@@ -117,11 +117,11 @@ class Doorkit:
     # -- step 4: redeem the code for an access token ----------------------- #
     async def redeem(self, session_id: str, code: str, client_key: str) -> str:
         if not self.limiter.allow(client_key):
-            raise DoorkitError("Too many attempts. Try again later.", 429)
+            raise GatedAccessError("Too many attempts. Try again later.", 429)
 
         session = await self.storage.get_session(session_id)
         if not session:
-            raise DoorkitError("No active session. Sign in first.", 401)
+            raise GatedAccessError("No active session. Sign in first.", 401)
 
         record = await self.storage.get_code((code or "").strip().upper())
         if (
@@ -129,9 +129,9 @@ class Doorkit:
             or record.session_id != session.id
             or record.external_id != session.external_id
         ):
-            raise DoorkitError("That code is not valid for this session.", 400)
+            raise GatedAccessError("That code is not valid for this session.", 400)
         if not record.is_valid_now():
-            raise DoorkitError("That code has expired or was already used.", 400)
+            raise GatedAccessError("That code has expired or was already used.", 400)
 
         if self.config.code.single_use:
             await self.storage.mark_code_used(record.code)
@@ -147,7 +147,7 @@ class Doorkit:
     async def simulate_action(self, session_id: str) -> None:
         session = await self.storage.get_session(session_id)
         if not session:
-            raise DoorkitError("No active session.", 401)
+            raise GatedAccessError("No active session.", 401)
         session.action_done = True
         await self.storage.save_session(session)
 

@@ -26,7 +26,7 @@ class VerifyConfig(BaseModel):
 
 class EmailConfig(BaseModel):
     provider: str = "console"  # console | smtp | resend
-    from_addr: str = "Doorkit <no-reply@doorkit.local>"
+    from_addr: str = "Gated Access <no-reply@gated-access.local>"
     # smtp
     smtp_host: Optional[str] = None
     smtp_port: int = 587
@@ -47,7 +47,7 @@ class IdentityConfig(BaseModel):
 
 class StorageConfig(BaseModel):
     backend: str = "memory"  # memory | sqlite
-    path: str = "doorkit.db"
+    path: str = "gated-access.db"
 
 
 class BrandingConfig(BaseModel):
@@ -80,14 +80,14 @@ def _apply_env(cfg: AppConfig) -> AppConfig:
     """Override secret/deploy values from the environment if present."""
     env = os.environ
 
-    if "DOORKIT_BASE_URL" in env:
-        cfg.base_url = env["DOORKIT_BASE_URL"]
-    if "DOORKIT_JWT_SECRET" in env:
-        cfg.jwt_secret = env["DOORKIT_JWT_SECRET"]
-    if "DOORKIT_SESSION_SECRET" in env:
-        cfg.session_secret = env["DOORKIT_SESSION_SECRET"]
-    if "DOORKIT_DEMO_MODE" in env:
-        cfg.demo_mode = env["DOORKIT_DEMO_MODE"].lower() in {"1", "true", "yes"}
+    if "GATED_ACCESS_BASE_URL" in env:
+        cfg.base_url = env["GATED_ACCESS_BASE_URL"]
+    if "GATED_ACCESS_JWT_SECRET" in env:
+        cfg.jwt_secret = env["GATED_ACCESS_JWT_SECRET"]
+    if "GATED_ACCESS_SESSION_SECRET" in env:
+        cfg.session_secret = env["GATED_ACCESS_SESSION_SECRET"]
+    if "GATED_ACCESS_DEMO_MODE" in env:
+        cfg.demo_mode = env["GATED_ACCESS_DEMO_MODE"].lower() in {"1", "true", "yes"}
 
     # identity / github oauth
     if "GITHUB_CLIENT_ID" in env:
@@ -115,11 +115,11 @@ def _apply_env(cfg: AppConfig) -> AppConfig:
 def load_config(path: Optional[str] = None) -> AppConfig:
     """Load config from a YAML file (if found) then apply env overrides.
 
-    Lookup order for the file: the ``path`` argument, then ``$DOORKIT_CONFIG``,
-    then ``doorkit.yaml`` in the working directory. Missing file is fine —
+    Lookup order for the file: the ``path`` argument, then ``$GATED_ACCESS_CONFIG``,
+    then ``gated-access.yaml`` in the working directory. Missing file is fine —
     defaults give you a working demo out of the box.
     """
-    path = path or os.environ.get("DOORKIT_CONFIG") or "doorkit.yaml"
+    path = path or os.environ.get("GATED_ACCESS_CONFIG") or "gated-access.yaml"
     data: dict = {}
     if path and os.path.exists(path):
         with open(path, "r", encoding="utf-8") as fh:

@@ -1,4 +1,4 @@
-"""Doorkit — pluggable action-gated access.
+"""Gated Access — pluggable action-gated access.
 
 Require a verifiable action (star a repo, follow a user, or your own custom
 check) before granting access, then issue a one-time code and a signed

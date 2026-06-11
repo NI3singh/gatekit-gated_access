@@ -41,8 +41,8 @@ class ConsoleEmailAdapter(EmailAdapter):
 
     async def send(self, to: str, subject: str, html: str, text: str) -> None:
         print("\n" + "=" * 60)
-        print(f"[Doorkit email] to: {to}")
-        print(f"[Doorkit email] subject: {subject}")
+        print(f"[Gated Access email] to: {to}")
+        print(f"[Gated Access email] subject: {subject}")
         print(text)
         print("=" * 60 + "\n", flush=True)
         DevInbox.add(to, subject, html, text)

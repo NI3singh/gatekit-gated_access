@@ -3,14 +3,14 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "doorkit"
+name = "gated-access"
 dynamic = ["version"]
 description = "Pluggable action-gated access for any stack: verify an action, email a one-time code, issue a signed JWT."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-authors = [{ name = "Doorkit contributors" }]
+authors = [{ name = "Gated Access contributors" }]
 keywords = ["fastapi", "auth", "access", "gate", "oauth", "jwt", "one-time-code"]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -39,14 +39,14 @@ dependencies = [
 dev = ["pytest>=8.0", "build", "twine"]
 
 [project.scripts]
-doorkit = "doorkit.cli:main"
+gated-access = "gated_access.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/NI3singh/doorkit"
-Issues = "https://github.com/NI3singh/doorkit/issues"
+Homepage = "https://github.com/NI3singh/gated-access"
+Issues = "https://github.com/NI3singh/gated-access/issues"
 
 [tool.hatch.version]
-path = "doorkit/_version.py"
+path = "gated_access/_version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["doorkit"]
+packages = ["gated_access"]

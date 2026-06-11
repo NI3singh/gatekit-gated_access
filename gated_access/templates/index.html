@@ -19,7 +19,7 @@
       <div class="brand-top">
         <div class="logo-row">
           <img class="logo" src="/static/logo.svg" alt=""/>
-          <span class="wordmark">Gate<span>Kit</span></span>
+          <span class="wordmark">Gated <span>Access</span></span>
         </div>
         {% if demo_mode %}<span class="demo-pill">● live demo</span>{% endif %}
       </div>
@@ -116,7 +116,7 @@
           <div class="seal">✓</div>
           <p class="kicker good">Access granted</p>
           <h2>You're in, <span id="who">friend</span></h2>
-          <p class="lede">Doorkit issued a signed access token. Your app verifies it with a shared secret — no callback needed.</p>
+          <p class="lede">Gated Access issued a signed access token. Your app verifies it with a shared secret — no callback needed.</p>
           <div class="token-box">
             <span class="token-label">JWT</span>
             <code id="token"></code>
@@ -130,7 +130,7 @@
   </main>
 
   <script>
-    window.DOORKIT = {
+    window.GATED_ACCESS = {
       demoMode: {{ 'true' if demo_mode else 'false' }},
       action: {{ action | tojson }},
       product: {{ branding.product | tojson }}

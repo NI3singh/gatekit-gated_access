@@ -3,8 +3,8 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from doorkit.config import AppConfig
-from doorkit.factory import create_app
+from gated_access.config import AppConfig
+from gated_access.factory import create_app
 
 CODE_RE = re.compile(r"([ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8})")
 
@@ -88,7 +88,7 @@ def test_production_rejects_dev_secrets():
     """demo_mode off + untouched dev- secrets must refuse to start."""
     cfg = AppConfig()
     cfg.demo_mode = False
-    with pytest.raises(RuntimeError, match="doorkit secrets"):
+    with pytest.raises(RuntimeError, match="gated-access secrets"):
         create_app(cfg)
 
 

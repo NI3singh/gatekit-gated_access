@@ -11,7 +11,7 @@ venv/
 # Secrets & local state
 .env
 *.db
-doorkit.db
+gated-access.db
 
 # OS / editor
 .DS_Store

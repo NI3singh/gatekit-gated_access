@@ -1,4 +1,4 @@
-from doorkit.tokens import (
+from gated_access.tokens import (
     generate_code,
     issue_access_token,
     verify_access_token,

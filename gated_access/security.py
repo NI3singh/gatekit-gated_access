@@ -8,7 +8,7 @@ from typing import Deque, Dict
 
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-COOKIE_NAME = "doorkit_session"
+COOKIE_NAME = "gated_access_session"
 _STATE_TTL = 600  # 10 minutes
 
 
@@ -16,7 +16,7 @@ class SessionCookie:
     """Tamper-proof session cookie carrying only the session id."""
 
     def __init__(self, secret: str):
-        self._serializer = URLSafeTimedSerializer(secret, salt="doorkit-session")
+        self._serializer = URLSafeTimedSerializer(secret, salt="gated-access-session")
 
     def sign(self, session_id: str) -> str:
         return self._serializer.dumps(session_id)
